@@ -1,0 +1,321 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lawspicious — Legally Yours (3D Animated Logo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <div class="studio-glow"></div>
+
+    <!-- 3D Perspective Stage -->
+    <div class="stage-3d" id="stage3d">
+      <div class="logo-card" id="logoCard">
+        <!-- Live calligraphic ink trail & shimmer particles -->
+        <canvas class="ink-canvas" id="inkCanvas"></canvas>
+
+        <!-- Main Wordmark Row: LAWSP [Quill I] CIOUS -->
+        <div class="wordmark-row" id="wordmarkRow">
+          <div class="word-group left-word" aria-label="LAWSP">
+            <span class="letter letter-cap" data-letter="L" data-text="L">L</span>
+            <span class="letter" data-letter="A" data-text="A">A</span>
+            <span class="letter" data-letter="W" data-text="W">W</span>
+            <span class="letter" data-letter="S" data-text="S">S</span>
+            <span class="letter" data-letter="P" data-text="P">P</span>
+          </div>
+
+          <!-- Reserved slot where the quill rests as the 'I' -->
+          <div class="quill-slot" id="quillSlot">
+            <svg
+              class="flourish-svg"
+              id="flourishSvg"
+              viewBox="0 0 130 52"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                id="flourishPath"
+                class="flourish-path"
+                d="M16 28 C 30 13, 56 7, 76 10 C 92 12, 94 23, 79 28 C 65 33, 50 29, 55 21 C 60 14, 83 25, 114 18"
+                stroke="url(#flourishGrad)"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <defs>
+                <linearGradient id="flourishGrad" x1="16" y1="28" x2="114" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#221b24" />
+                  <stop offset="65%" stop-color="#4d3f4f" />
+                  <stop offset="100%" stop-color="#7c687f" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <div class="word-group right-word" aria-label="CIOUS">
+            <span class="letter" data-letter="C" data-text="C">C</span>
+            <span class="letter" data-letter="I" data-text="I">I</span>
+            <span class="letter" data-letter="O" data-text="O">O</span>
+            <span class="letter" data-letter="U" data-text="U">U</span>
+            <span class="letter" data-letter="S" data-text="S">S</span>
+          </div>
+        </div>
+
+        <!-- Subtitle Row: ——— [Scales] LEGALLY YOURS [Scales] ——— -->
+        <div class="subtitle-row" id="subtitleRow">
+          <div class="rule-line rule-left" id="ruleLeft"></div>
+
+          <svg class="scales-icon scales-left" id="scalesLeft" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 6 V40" stroke="#4a444b" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M22 42 H42" stroke="#4a444b" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M26 40 H38" stroke="#4a444b" stroke-width="2" stroke-linecap="round" />
+            <circle cx="32" cy="5.5" r="2.2" fill="#4a444b" />
+            <g class="scales-beam">
+              <path d="M12 14 Q22 10 32 12 Q42 10 52 14" stroke="#4a444b" stroke-width="2.1" stroke-linecap="round" fill="none" />
+              <path d="M12 14 L7 29 M12 14 L17 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M5 29 Q12 35 19 29 Z" fill="#4a444b" />
+              <path d="M52 14 L47 29 M52 14 L57 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M45 29 Q52 35 59 29 Z" fill="#4a444b" />
+            </g>
+          </svg>
+
+          <div class="tagline" id="tagline" aria-label="LEGALLY YOURS">
+            <span>L</span><span>E</span><span>G</span><span>A</span><span>L</span><span>L</span><span>Y</span>
+            <span class="space"></span>
+            <span>Y</span><span>O</span><span>U</span><span>R</span><span>S</span>
+          </div>
+
+          <svg class="scales-icon scales-right" id="scalesRight" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 6 V40" stroke="#4a444b" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M22 42 H42" stroke="#4a444b" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M26 40 H38" stroke="#4a444b" stroke-width="2" stroke-linecap="round" />
+            <circle cx="32" cy="5.5" r="2.2" fill="#4a444b" />
+            <g class="scales-beam">
+              <path d="M12 14 Q22 10 32 12 Q42 10 52 14" stroke="#4a444b" stroke-width="2.1" stroke-linecap="round" fill="none" />
+              <path d="M12 14 L7 29 M12 14 L17 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M5 29 Q12 35 19 29 Z" fill="#4a444b" />
+              <path d="M52 14 L47 29 M52 14 L57 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M45 29 Q52 35 59 29 Z" fill="#4a444b" />
+            </g>
+          </svg>
+
+          <div class="rule-line rule-right" id="ruleRight"></div>
+        </div>
+
+        <!-- Total Logo 3D Floor Reflection (under the entire Lawspicious logo) -->
+        <div class="logo-reflection" id="logoReflection" aria-hidden="true">
+          <div class="ref-wordmark-row">
+            <div class="word-group left-word">
+              <span class="ref-letter letter-cap">L</span>
+              <span class="ref-letter">A</span>
+              <span class="ref-letter">W</span>
+              <span class="ref-letter">S</span>
+              <span class="ref-letter">P</span>
+            </div>
+            <div class="quill-slot ref-slot">
+              <svg class="ref-quill-svg" id="refQuillSvg" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M40 186 C46 144, 62 102, 82 64 C94 42, 108 22, 124 8 C116 28, 112 44, 111 56 C122 36, 138 18, 156 8 C142 32, 130 54, 121 74 L40 186 Z"
+                  fill="rgba(42, 34, 46, 0.72)"
+                />
+                <path
+                  d="M40 186 L121 74 C136 52, 154 34, 178 22 C162 44, 148 64, 136 80 C154 66, 172 56, 190 50 C168 70, 148 88, 132 102 C146 95, 158 91, 170 90 C142 114, 114 140, 86 164 C68 178, 54 184, 40 186 Z"
+                  fill="rgba(32, 26, 36, 0.72)"
+                />
+                <path d="M18 214 L30 198" stroke="rgba(28, 22, 32, 0.8)" stroke-width="2.6" stroke-linecap="round" />
+              </svg>
+              <svg class="flourish-svg" viewBox="0 0 130 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  id="refFlourishPath"
+                  class="flourish-path"
+                  d="M16 28 C 30 13, 56 7, 76 10 C 92 12, 94 23, 79 28 C 65 33, 50 29, 55 21 C 60 14, 83 25, 114 18"
+                  stroke="#3d353e"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="word-group right-word">
+              <span class="ref-letter">C</span>
+              <span class="ref-letter">I</span>
+              <span class="ref-letter">O</span>
+              <span class="ref-letter">U</span>
+              <span class="ref-letter">S</span>
+            </div>
+          </div>
+
+          <div class="ref-subtitle-row">
+            <div class="rule-line rule-left" id="refRuleLeft"></div>
+            <svg class="scales-icon scales-left" id="refScalesLeft" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6 V40" stroke="#4a444b" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M22 42 H42" stroke="#4a444b" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M26 40 H38" stroke="#4a444b" stroke-width="2" stroke-linecap="round" />
+              <circle cx="32" cy="5.5" r="2.2" fill="#4a444b" />
+              <path d="M12 14 Q22 10 32 12 Q42 10 52 14" stroke="#4a444b" stroke-width="2.1" stroke-linecap="round" fill="none" />
+              <path d="M12 14 L7 29 M12 14 L17 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M5 29 Q12 35 19 29 Z" fill="#4a444b" />
+              <path d="M52 14 L47 29 M52 14 L57 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M45 29 Q52 35 59 29 Z" fill="#4a444b" />
+            </svg>
+            <div class="tagline" id="refTagline">
+              <span>L</span><span>E</span><span>G</span><span>A</span><span>L</span><span>L</span><span>Y</span>
+              <span class="space"></span>
+              <span>Y</span><span>O</span><span>U</span><span>R</span><span>S</span>
+            </div>
+            <svg class="scales-icon scales-right" id="refScalesRight" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6 V40" stroke="#4a444b" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M22 42 H42" stroke="#4a444b" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M26 40 H38" stroke="#4a444b" stroke-width="2" stroke-linecap="round" />
+              <circle cx="32" cy="5.5" r="2.2" fill="#4a444b" />
+              <path d="M12 14 Q22 10 32 12 Q42 10 52 14" stroke="#4a444b" stroke-width="2.1" stroke-linecap="round" fill="none" />
+              <path d="M12 14 L7 29 M12 14 L17 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M5 29 Q12 35 19 29 Z" fill="#4a444b" />
+              <path d="M52 14 L47 29 M52 14 L57 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M45 29 Q52 35 59 29 Z" fill="#4a444b" />
+            </svg>
+            <div class="rule-line rule-right" id="refRuleRight"></div>
+          </div>
+        </div>
+
+        <!-- Creative 3D Quill Feather Assembly -->
+        <div class="quill-actor" id="quillActor" aria-hidden="true">
+          <!-- Secondary soft silhouette feather (creates the signature layered logo look) -->
+          <svg class="quill-shadow-svg" id="quillShadowSvg" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M34 202 C46 164, 68 122, 96 78 C116 48, 142 26, 168 14 C154 38, 142 60, 134 78 C150 60, 168 44, 188 34 C166 56, 150 76, 138 94 C154 80, 170 70, 186 66 C158 90, 130 120, 100 150 C78 172, 56 188, 34 202 Z"
+              fill="rgba(78, 66, 82, 0.22)"
+            />
+          </svg>
+
+          <!-- Main Creative 3D Shaded Calligraphy Quill -->
+          <svg class="quill-main-svg" id="quillMainSvg" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="vaneUpper" x1="30" y1="190" x2="150" y2="12" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1b151e" />
+                <stop offset="38%" stop-color="#3f3144" />
+                <stop offset="76%" stop-color="#69536e" />
+                <stop offset="100%" stop-color="#917a96" />
+              </linearGradient>
+              <linearGradient id="vaneLower" x1="42" y1="192" x2="184" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#141017" />
+                <stop offset="45%" stop-color="#312636" />
+                <stop offset="82%" stop-color="#55445a" />
+                <stop offset="100%" stop-color="#7c6882" />
+              </linearGradient>
+              <linearGradient id="goldEdge" x1="36" y1="185" x2="164" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8b6f47" stop-opacity="0.2" />
+                <stop offset="50%" stop-color="#d4b483" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#f2dec0" stop-opacity="0.9" />
+              </linearGradient>
+              <linearGradient id="shaftGrad" x1="20" y1="214" x2="160" y2="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2c242f" />
+                <stop offset="30%" stop-color="#b8986b" />
+                <stop offset="70%" stop-color="#e3d3b8" />
+                <stop offset="100%" stop-color="#ffffff" />
+              </linearGradient>
+              <linearGradient id="nibGold" x1="16" y1="216" x2="38" y2="186" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#18131a" />
+                <stop offset="35%" stop-color="#9f7e4f" />
+                <stop offset="75%" stop-color="#e5c896" />
+                <stop offset="100%" stop-color="#705838" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft outer plumage halo -->
+            <path
+              d="M40 186 C46 144, 62 102, 82 64 C94 42, 108 22, 124 8 C116 28, 112 44, 111 56 C122 36, 138 18, 156 8 C142 32, 130 54, 121 74 L40 186 Z"
+              fill="url(#vaneUpper)"
+            />
+
+            <!-- Lower sculpted vane with graceful splits -->
+            <path
+              d="M40 186 L121 74 C136 52, 154 34, 178 22 C162 44, 148 64, 136 80 C154 66, 172 56, 190 50 C168 70, 148 88, 132 102 C146 95, 158 91, 170 90 C142 114, 114 140, 86 164 C68 178, 54 184, 40 186 Z"
+              fill="url(#vaneLower)"
+            />
+
+            <!-- Iridescent golden-pearl rim highlight along upper feather curve -->
+            <path
+              d="M44 176 C52 138, 68 98, 88 62 C98 44, 110 26, 122 12"
+              stroke="url(#goldEdge)"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+
+            <!-- Detailed curved barbules for organic 3D texture -->
+            <g stroke="rgba(255,255,255,0.22)" stroke-width="0.95" stroke-linecap="round">
+              <path d="M56 154 Q70 132 82 114" />
+              <path d="M68 136 Q84 110 100 84" />
+              <path d="M82 116 Q100 86 118 54" />
+              <path d="M96 96 Q116 66 138 34" />
+              <path d="M110 86 Q134 62 162 40" />
+              <path d="M102 108 Q130 88 164 68" />
+              <path d="M88 128 Q118 110 150 94" />
+              <path d="M72 148 Q98 132 124 118" />
+            </g>
+
+            <!-- Fine dark shadow creases inside splits -->
+            <g stroke="rgba(16, 10, 20, 0.45)" stroke-width="1.1" stroke-linecap="round">
+              <path d="M111 56 L96 86" />
+              <path d="M136 80 L114 104" />
+              <path d="M132 102 L106 126" />
+            </g>
+
+            <!-- Central Quill Shaft (Rachis) -->
+            <path
+              d="M30 198 C44 176, 62 148, 84 116 C112 76, 136 42, 160 16"
+              stroke="url(#shaftGrad)"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+
+            <!-- Ornate Calligraphy Fountain/Quill Nib at tip (18, 214) -->
+            <g>
+              <!-- Collar ring -->
+              <path d="M31 191 L38 197 L34 202 L27 196 Z" fill="#b79563" />
+              <!-- Split-tine nib body -->
+              <path
+                d="M18 214 L26 194 L32 197 L37 202 Z"
+                fill="url(#nibGold)"
+                stroke="#221924"
+                stroke-width="0.7"
+                stroke-linejoin="round"
+              />
+              <!-- Nib slit & breather hole -->
+              <path d="M18 214 L29 201" stroke="#18121a" stroke-width="0.9" stroke-linecap="round" />
+              <circle cx="29.5" cy="200.5" r="1.4" fill="#18121a" />
+              <!-- Ink drop at tip -->
+              <circle cx="18" cy="214" r="1.6" fill="#1b151e" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimal Floating Controls -->
+    <div class="controls">
+      <button class="ctrl-btn" id="replayBtn" type="button" title="Replay Writing Animation">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Replay</span>
+      </button>
+      <button class="ctrl-btn active" id="tiltBtn" type="button" title="Toggle 3D Mouse Parallax">
+        <span>3D Tilt: On</span>
+      </button>
+    </div>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>

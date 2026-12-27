@@ -1,0 +1,992 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lawspicious ERP — {% if logged_out %}Signed Out{% else %}Sign In{% endif %}</title>
+  <script src="https://unpkg.com/three@0.160.0/build/three.min.js"></script>
+  <style>
+    :root {
+      --lamp-color: #fbbf24;
+      --lamp-glow: rgba(251, 191, 36, 0.34);
+      --lamp-soft: rgba(251, 191, 36, 0.14);
+      --btn-text: #111318;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    html,
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+      background: #0a0c10;
+      color: #f4f4f5;
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    @keyframes cordPull {
+      0% {
+        transform: translateY(0);
+      }
+
+      45% {
+        transform: translateY(22px);
+      }
+
+      100% {
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes beamFade {
+      0% {
+        opacity: 0;
+        transform: scaleY(0.92);
+      }
+
+      100% {
+        opacity: 1;
+        transform: scaleY(1);
+      }
+    }
+
+    @keyframes shakeError {
+
+      0%,
+      100% {
+        transform: translateX(0);
+      }
+
+      20%,
+      60% {
+        transform: translateX(-6px);
+      }
+
+      40%,
+      80% {
+        transform: translateX(6px);
+      }
+    }
+
+    .lamp-stage {
+      position: relative;
+      z-index: 2;
+      min-height: 100vh;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      justify-items: center;
+      padding: 32px 6vw;
+      perspective: 1200px;
+      background: radial-gradient(circle at 28% 35%, var(--lamp-soft) 0%, transparent 48%);
+      transition: background 0.55s ease;
+    }
+
+    .lamp-stage.off {
+      background: transparent;
+    }
+
+    #milkywayCanvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      pointer-events: none;
+    }
+
+    @keyframes success3DPortal {
+      0% {
+        transform: rotateX(0deg) rotateY(0deg) scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: rotateX(5deg) rotateY(-8deg) scale(1.04);
+        box-shadow: 0 28px 70px rgba(0, 0, 0, 0.7), 0 0 54px var(--lamp-color);
+        opacity: 1;
+      }
+
+      100% {
+        transform: rotateX(-3deg) rotateY(10deg) scale(1.12);
+        opacity: 0;
+      }
+    }
+
+    .auth-card.success-3d {
+      will-change: transform, opacity;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+      animation: success3DPortal 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    .warp-fade {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: #05070d;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.45s ease;
+    }
+
+    /* Custom Lawspicious Purple Feather Cursor (desktop pointer devices) */
+    @media (pointer: fine) {
+
+      html,
+      body,
+      a,
+      button,
+      input,
+      label,
+      .rope-hit,
+      .eye-btn,
+      .forgot-link {
+        cursor: none !important;
+      }
+    }
+
+    .feather-cursor {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 46px;
+      height: 46px;
+      z-index: 9999;
+      pointer-events: none;
+      transform: translate3d(-100px, -100px, 0);
+      transform-origin: 4px 43px;
+      filter: drop-shadow(0 4px 10px rgba(90, 59, 105, 0.72));
+      transition: opacity 0.15s ease;
+      will-change: transform;
+    }
+
+    @media (pointer: coarse) {
+      .feather-cursor {
+        display: none !important;
+      }
+    }
+
+    .warp-fade.active {
+      opacity: 1;
+    }
+
+    /* Subtle dark room window in background */
+    .room-window {
+      position: fixed;
+      top: 38px;
+      left: 38px;
+      width: 130px;
+      height: 150px;
+      border: 2px solid rgba(255, 255, 255, 0.05);
+      border-radius: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      grid-template-rows: 1fr 1fr;
+      gap: 4px;
+      padding: 4px;
+      pointer-events: none;
+    }
+
+    .room-window div {
+      background: rgba(255, 255, 255, 0.015);
+      border-radius: 2px;
+    }
+
+    /* Top-Right Corner Interactive SVG Physics Rope */
+    .rope-svg {
+      position: fixed;
+      top: 0;
+      right: 26px;
+      width: 180px;
+      height: 240px;
+      overflow: visible;
+      z-index: 20;
+      pointer-events: none;
+    }
+
+    .rope-hit {
+      cursor: grab;
+      pointer-events: all;
+      touch-action: none;
+    }
+
+    .rope-hit:active {
+      cursor: grabbing;
+    }
+
+    /* Ambient Spotlight from above illuminating the Lawspicious Logo & Reflection */
+    .brand-showcase {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+      user-select: none;
+      transform-style: preserve-3d;
+      will-change: transform;
+      transition: transform 0.14s ease-out;
+    }
+
+    .ambient-spotlight {
+      position: absolute;
+      top: -80px;
+      left: 50%;
+      transform: translateX(-50%) translateZ(-30px);
+      width: 420px;
+      height: 320px;
+      background: radial-gradient(ellipse at 50% 25%, var(--lamp-glow) 0%, var(--lamp-soft) 42%, transparent 74%);
+      filter: blur(18px);
+      pointer-events: none;
+      transition: background 0.55s ease;
+    }
+
+    /* Right Liquid Glass 3D Login / Logout Panel */
+    .auth-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 36px 32px 30px;
+      border-radius: 26px;
+      background: linear-gradient(135deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.025) 100%);
+      backdrop-filter: blur(34px) saturate(210%) brightness(1.06);
+      -webkit-backdrop-filter: blur(34px) saturate(210%) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-top-color: rgba(255, 255, 255, 0.45);
+      border-left-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 32px 80px rgba(0, 0, 0, 0.68),
+        inset 0 2px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.08),
+        0 0 46px var(--lamp-soft);
+      opacity: 1;
+      transform-style: preserve-3d;
+      will-change: transform, opacity;
+      transition: opacity 0.45s ease, transform 0.14s ease-out, box-shadow 0.45s ease;
+    }
+
+    .auth-card h1 {
+      transform: translateZ(26px);
+    }
+
+    .auth-card .auth-sub,
+    .auth-card .alert {
+      transform: translateZ(14px);
+    }
+
+    .auth-card .field {
+      transform: translateZ(18px);
+    }
+
+    .auth-card .login-btn {
+      transform: translateZ(28px);
+    }
+
+    .auth-card .forgot-link {
+      transform: translateZ(12px);
+    }
+
+    .lamp-stage.off .auth-card {
+      opacity: 0.08;
+      transform: translateX(18px) scale(0.97);
+      pointer-events: none;
+    }
+
+    .auth-card.shake {
+      animation: shakeError 0.38s ease;
+    }
+
+    .auth-card h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      font-weight: 700;
+      text-align: center;
+      color: #ffffff;
+    }
+
+    /* Lawspicious Logo + glossy mirror reflection under the lamp light */
+    .brand-reflect-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-top: 14px;
+      user-select: none;
+    }
+
+    .brand-logo-mask {
+      width: 440px;
+      height: 140px;
+      -webkit-mask-image: url("{{ url_for('static', filename='lawspicious-logo.png') }}");
+      mask-image: url("{{ url_for('static', filename='lawspicious-logo.png') }}");
+      -webkit-mask-size: contain;
+      mask-size: contain;
+      -webkit-mask-repeat: no-repeat;
+      mask-repeat: no-repeat;
+      -webkit-mask-position: center;
+      mask-position: center;
+    }
+
+    .brand-logo-mask {
+      background: linear-gradient(180deg, #ffffff 20%, var(--lamp-color) 100%);
+      filter: drop-shadow(0 0 14px var(--lamp-glow));
+      transition: background 0.5s ease, filter 0.5s ease;
+    }
+
+    .lamp-stage.off .brand-logo-mask {
+      background: #4b5563;
+      filter: none;
+    }
+
+    .auth-sub {
+      margin: 0 0 24px;
+      font-size: 13px;
+      text-align: center;
+      color: #9ca3af;
+    }
+
+    .alert {
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      margin-bottom: 14px;
+    }
+
+    .alert-ok {
+      background: rgba(16, 185, 129, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(52, 211, 153, 0.3);
+      text-align: center;
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(248, 113, 113, 0.3);
+    }
+
+    .field {
+      margin-bottom: 15px;
+    }
+
+    label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #cbd5e1;
+      margin-bottom: 6px;
+    }
+
+    .input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    input {
+      width: 100%;
+      padding: 11px 38px 11px 14px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(9, 11, 16, 0.72);
+      color: #f8fafc;
+      font-size: 14px;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    input:focus {
+      border-color: var(--lamp-color);
+      box-shadow: 0 0 0 3px var(--lamp-soft);
+    }
+
+    .eye-btn {
+      position: absolute;
+      right: 10px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #94a3b8;
+      padding: 4px;
+      display: grid;
+      place-items: center;
+    }
+
+    .eye-btn:hover {
+      color: #ffffff;
+    }
+
+    .login-btn {
+      width: 100%;
+      margin-top: 8px;
+      padding: 12px 18px;
+      border-radius: 999px;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      border-top-color: rgba(255, 255, 255, 0.78);
+      background: linear-gradient(145deg, var(--lamp-color) 0%, rgba(255, 255, 255, 0.22) 100%);
+      background-color: var(--lamp-color);
+      color: var(--btn-text);
+      font-size: 14.5px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: inset 0 1.5px 0 rgba(255, 255, 255, 0.65), 0 8px 26px var(--lamp-glow);
+      transition: transform 0.15s ease, filter 0.15s ease, background 0.55s ease, box-shadow 0.55s ease;
+    }
+
+    .login-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+
+    .login-btn:active {
+      transform: scale(0.985);
+    }
+
+    .login-btn:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+
+    .forgot-link {
+      display: block;
+      text-align: center;
+      margin-top: 15px;
+      font-size: 12.5px;
+      color: var(--lamp-color);
+      text-decoration: none;
+      cursor: pointer;
+      transition: color 0.4s ease;
+    }
+
+    .forgot-link:hover {
+      text-decoration: underline;
+    }
+
+    @media (max-width: 860px) {
+      .lamp-stage {
+        grid-template-columns: 1fr;
+        padding: 24px 18px;
+        gap: 16px;
+      }
+
+      .brand-logo-mask {
+        width: 300px;
+        height: 96px;
+      }
+
+      .rope-svg {
+        right: 4px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <canvas id="milkywayCanvas" aria-hidden="true"></canvas>
+  <div class="warp-fade" id="warpFade" aria-hidden="true"></div>
+  <div class="feather-cursor" id="featherCursor" aria-hidden="true">
+    <img src="{{ url_for('static', filename='lawspicious-feather.png') }}" alt=""
+      style="width:46px; height:46px; object-fit:contain; display:block;">
+  </div>
+
+  <!-- Top-Right Corner Pull Rope (switch color & 3D Solar System) -->
+  <svg class="rope-svg" id="ropeSvg" viewBox="0 0 180 240">
+    <path id="ropePath" d="M 90 0 Q 90 42 90 84" fill="none" stroke="#d4d4d8" stroke-width="3" stroke-linecap="round"
+      stroke-dasharray="4 2" />
+    <g id="ropeKnobGroup" class="rope-hit">
+      <circle id="ropeHitArea" cx="90" cy="90" r="26" fill="transparent" />
+      <rect id="ropeKnob" x="83" y="80" width="14" height="18" rx="7" fill="var(--lamp-color)"
+        stroke="rgba(255,255,255,0.75)" stroke-width="1.2" />
+    </g>
+  </svg>
+
+  <main class="lamp-stage" id="lampStage">
+    <!-- Left: Illuminated Lawspicious Logo -->
+    <div class="brand-showcase">
+      <div class="ambient-spotlight" aria-hidden="true"></div>
+      <div class="brand-reflect-wrap">
+        <div class="brand-logo-mask" role="img" aria-label="Lawspicious — Legally Yours"></div>
+      </div>
+    </div>
+
+    <!-- Right: Glassmorphic Sign In Card -->
+    <section class="auth-card" id="authCard">
+      <h1>{% if logged_out %}Signed Out{% else %}Sign In{% endif %}</h1>
+      <p class="auth-sub">
+        {% if logged_out %}
+        You have logged out safely. Enter your credentials to continue.
+        {% else %}
+        Enter your username and password manually to Sign In
+        {% endif %}
+      </p>
+
+      {% if logged_out %}
+      <div class="alert alert-ok">Session closed. Ready to sign back in.</div>
+      {% endif %}
+
+      <div id="errBox" class="alert alert-danger" style="display:none;"></div>
+      <div id="infoBox" class="alert alert-ok" style="display:none;"></div>
+
+      <form id="loginForm" autocomplete="on">
+        <div class="field">
+          <label for="username">Username</label>
+          <div class="input-wrap">
+            <input type="text" id="username" placeholder="Enter your username" required autofocus>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="password">Password</label>
+          <div class="input-wrap">
+            <input type="password" id="password" placeholder="Enter your password" required>
+            <button type="button" class="eye-btn" onclick="togglePw()" aria-label="Show or hide password">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <button type="submit" class="login-btn" id="loginBtn">Get Started</button>
+      </form>
+
+      <a class="forgot-link" onclick="showForgot()">Forgot Password?</a>
+    </section>
+  </main>
+
+  <script>
+    const LAMP_MODES = [
+      { name: 'Warm Gold', color: '#fbbf24', glow: 'rgba(251, 191, 36, 0.38)', soft: 'rgba(251, 191, 36, 0.15)', text: '#111318' },
+      { name: 'Sunset Amber', color: '#fb923c', glow: 'rgba(251, 146, 60, 0.38)', soft: 'rgba(251, 146, 60, 0.15)', text: '#160b04' },
+      { name: 'Coral Red', color: '#f87171', glow: 'rgba(248, 113, 113, 0.38)', soft: 'rgba(248, 113, 113, 0.15)', text: '#1a0606' },
+      { name: 'Rose Pink', color: '#fb7185', glow: 'rgba(251, 113, 133, 0.38)', soft: 'rgba(251, 113, 133, 0.15)', text: '#1a060c' },
+      { name: 'Magenta', color: '#e879f9', glow: 'rgba(232, 121, 249, 0.38)', soft: 'rgba(232, 121, 249, 0.15)', text: '#17061c' },
+      { name: 'Neon Violet', color: '#c084fc', glow: 'rgba(192, 132, 252, 0.38)', soft: 'rgba(192, 132, 252, 0.15)', text: '#110a1c' },
+      { name: 'Indigo', color: '#818cf8', glow: 'rgba(129, 140, 248, 0.38)', soft: 'rgba(129, 140, 248, 0.15)', text: '#090b1a' },
+      { name: 'Electric Blue', color: '#60a5fa', glow: 'rgba(96, 165, 250, 0.38)', soft: 'rgba(96, 165, 250, 0.15)', text: '#070f1c' },
+      { name: 'Arctic Cyan', color: '#22d3ee', glow: 'rgba(34, 211, 238, 0.38)', soft: 'rgba(34, 211, 238, 0.15)', text: '#081218' },
+      { name: 'Teal', color: '#2dd4bf', glow: 'rgba(45, 212, 191, 0.38)', soft: 'rgba(45, 212, 191, 0.15)', text: '#051412' },
+      { name: 'Emerald Mint', color: '#34d399', glow: 'rgba(52, 211, 153, 0.38)', soft: 'rgba(52, 211, 153, 0.15)', text: '#05140e' },
+      { name: 'Pearl White', color: '#f1f5f9', glow: 'rgba(241, 245, 249, 0.34)', soft: 'rgba(241, 245, 249, 0.12)', text: '#0f172a' }
+    ];
+    let modeIdx = 0;
+
+    function applyLampMode(idx) {
+      const m = LAMP_MODES[idx];
+      const stage = document.getElementById('lampStage');
+      if (m.off) {
+        stage.classList.add('off');
+        window.COSMIC_SCENE = 1; // Black Hole when lamp is off!
+      } else {
+        stage.classList.remove('off');
+        document.documentElement.style.setProperty('--lamp-color', m.color);
+        document.documentElement.style.setProperty('--lamp-glow', m.glow);
+        document.documentElement.style.setProperty('--lamp-soft', m.soft);
+        document.documentElement.style.setProperty('--btn-text', m.text);
+        window.COSMIC_COLOR = m.color;
+        window.COSMIC_SCENE = idx % 5;
+        if (window.switchSolarSystem) window.switchSolarSystem(idx, m.color);
+      }
+    }
+
+    function pullLampCord() {
+      modeIdx = (modeIdx + 1) % LAMP_MODES.length;
+      applyLampMode(modeIdx);
+    }
+
+    // Damped spring-physics SVG lamp rope (stretch anywhere, never gets stuck)
+    (function initRopeSwitch() {
+      const svg = document.getElementById('ropeSvg');
+      const path = document.getElementById('ropePath');
+      const knobGroup = document.getElementById('ropeKnobGroup');
+      const hitArea = document.getElementById('ropeHitArea');
+      const knob = document.getElementById('ropeKnob');
+
+      const ANCHOR_X = 90, ANCHOR_Y = 0;
+      const REST_X = 90, REST_Y = 84;
+      let curX = REST_X, curY = REST_Y;
+      let velX = 0, velY = 0;
+      let dragging = false;
+      let dragStartClientX = 0, dragStartClientY = 0;
+      let switched = false;
+
+      function renderRope() {
+        const ctrlX = (ANCHOR_X + curX) / 2;
+        const ctrlY = (ANCHOR_Y + curY) / 2 + Math.max(0, (curY - REST_Y) * 0.12);
+        path.setAttribute('d', `M ${ANCHOR_X} ${ANCHOR_Y} Q ${ctrlX.toFixed(1)} ${ctrlY.toFixed(1)} ${curX.toFixed(1)} ${curY.toFixed(1)}`);
+        hitArea.setAttribute('cx', curX.toFixed(1));
+        hitArea.setAttribute('cy', (curY + 6).toFixed(1));
+        knob.setAttribute('x', (curX - 7).toFixed(1));
+        knob.setAttribute('y', (curY - 2).toFixed(1));
+      }
+
+      function physicsTick() {
+        if (!dragging) {
+          const dx = REST_X - curX;
+          const dy = REST_Y - curY;
+          velX = (velX + dx * 0.22) * 0.72;
+          velY = (velY + dy * 0.22) * 0.72;
+          curX += velX;
+          curY += velY;
+          if (Math.abs(dx) < 0.2 && Math.abs(dy) < 0.2 && Math.abs(velX) < 0.1 && Math.abs(velY) < 0.1) {
+            curX = REST_X;
+            curY = REST_Y;
+            velX = 0;
+            velY = 0;
+          }
+          renderRope();
+        }
+        requestAnimationFrame(physicsTick);
+      }
+      requestAnimationFrame(physicsTick);
+
+      knobGroup.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        dragging = true;
+        switched = false;
+        dragStartClientX = e.clientX;
+        dragStartClientY = e.clientY;
+        velX = 0;
+        velY = 0;
+      });
+
+      window.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const rect = svg.getBoundingClientRect();
+        const scaleX = 180 / rect.width;
+        const scaleY = 220 / rect.height;
+        const rawX = (e.clientX - rect.left) * scaleX;
+        const rawY = (e.clientY - rect.top) * scaleY;
+        // Allow stretching freely anywhere around the lamp
+        curX = Math.max(-120, Math.min(300, rawX));
+        curY = Math.max(15, Math.min(260, rawY));
+        renderRope();
+
+        const pullDist = Math.hypot(curX - REST_X, curY - REST_Y);
+        if (pullDist >= 30 && !switched) {
+          switched = true;
+          pullLampCord();
+        }
+      });
+
+      function endDrag() {
+        if (!dragging) return;
+        const dist = Math.hypot(curX - REST_X, curY - REST_Y);
+        dragging = false;
+        if (!switched && dist < 12) {
+          // Quick click: give a little tug & switch
+          curY = REST_Y + 28;
+          velY = 4;
+          pullLampCord();
+        }
+      }
+
+      window.addEventListener('pointerup', endDrag);
+      window.addEventListener('pointercancel', endDrag);
+      window.addEventListener('blur', endDrag);
+    })();
+
+    // Start with smooth cord-pull reveal & auto-cycle glossy lamp shades every 1 minute
+    applyLampMode(0);
+    setInterval(() => {
+      if (!LAMP_MODES[modeIdx].off) {
+        modeIdx = (modeIdx + 1) % (LAMP_MODES.length - 1);
+        applyLampMode(modeIdx);
+      }
+    }, 60000);
+
+    function togglePw() {
+      const pw = document.getElementById('password');
+      pw.type = pw.type === 'password' ? 'text' : 'password';
+    }
+
+    function showForgot() {
+      const info = document.getElementById('infoBox');
+      info.textContent = 'Contact your Super Admin to reset your password or account access.';
+      info.style.display = 'block';
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const card = document.getElementById('authCard');
+      const errBox = document.getElementById('errBox');
+      const btn = document.getElementById('loginBtn');
+      card.classList.remove('shake');
+      errBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Signing In…';
+
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+
+      try {
+        const res = await fetch('/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password })
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          errBox.textContent = data.error || 'Login failed.';
+          errBox.style.display = 'block';
+          void card.offsetWidth;
+          card.classList.add('shake');
+          btn.disabled = false;
+          btn.textContent = 'Get Started';
+          return;
+        }
+        btn.textContent = 'Access Granted ✓';
+        card.classList.add('success-3d');
+        window.STAR_WARP = true;
+        setTimeout(() => { document.getElementById('warpFade').classList.add('active'); }, 450);
+        setTimeout(() => { window.location.href = '/'; }, 900);
+      } catch (err) {
+        errBox.textContent = 'Connection error. Please try again.';
+        errBox.style.display = 'block';
+        btn.disabled = false;
+        btn.textContent = 'Get Started';
+      }
+    });
+
+    // Reliable 3D Background Rings (Three.js WebGL + native 3D Canvas fallback if offline)
+    (function initSpaceCosmos() {
+      const canvas = document.getElementById('milkywayCanvas');
+      window.STAR_WARP = false;
+      window.COSMIC_SCENE = 0;
+      window.COSMIC_COLOR = '#fbbf24';
+
+      const authCardEl = document.getElementById('authCard');
+      const brandShowcaseEl = document.querySelector('.brand-showcase');
+
+      // Elastic Rubber-Band Stretch + Localized 3D Hover for Login/Logout Panel & Lawspicious Logo
+      function bindElasticAnd3D(el, maxDeg = 9) {
+        if (!el) return;
+        let isDragging = false;
+        let startX = 0, startY = 0;
+        let stretchX = 0, stretchY = 0;
+        let velX = 0, velY = 0;
+        let hoverRX = 0, hoverRY = 0, hoverZ = 0;
+
+        function springTick() {
+          if (!isDragging) {
+            // Damped elastic spring back to original form (0, 0)
+            velX = (velX - stretchX * 0.24) * 0.74;
+            velY = (velY - stretchY * 0.24) * 0.74;
+            stretchX += velX;
+            stretchY += velY;
+            if (Math.abs(stretchX) < 0.08 && Math.abs(stretchY) < 0.08 && Math.abs(velX) < 0.08 && Math.abs(velY) < 0.08) {
+              stretchX = 0;
+              stretchY = 0;
+              velX = 0;
+              velY = 0;
+            }
+          }
+
+          if (!window.STAR_WARP && !el.classList.contains('shake')) {
+            const dist = Math.hypot(stretchX, stretchY);
+            const sx = 1 + (Math.abs(stretchX) - Math.abs(stretchY) * 0.35) * 0.0022;
+            const sy = 1 + (Math.abs(stretchY) - Math.abs(stretchX) * 0.35) * 0.0022;
+            const clampedSX = Math.max(0.84, Math.min(1.24, sx));
+            const clampedSY = Math.max(0.84, Math.min(1.24, sy));
+            el.style.transform =
+              `perspective(1100px) translate3d(${(stretchX * 0.42).toFixed(1)}px, ${(stretchY * 0.42).toFixed(1)}px, ${hoverZ}px) ` +
+              `rotateX(${hoverRX.toFixed(2)}deg) rotateY(${hoverRY.toFixed(2)}deg) ` +
+              `scale(${clampedSX.toFixed(3)}, ${clampedSY.toFixed(3)})`;
+          }
+          requestAnimationFrame(springTick);
+        }
+        requestAnimationFrame(springTick);
+
+        el.addEventListener('pointerdown', (e) => {
+          // Don't hijack typing in inputs or clicking buttons/links
+          if (e.target.closest('input, button, a, label')) return;
+          e.preventDefault();
+          isDragging = true;
+          startX = e.clientX;
+          startY = e.clientY;
+          velX = 0;
+          velY = 0;
+          el.style.transition = 'none';
+        });
+
+        window.addEventListener('pointermove', (e) => {
+          if (!isDragging) return;
+          // Rubber-band resistance curve
+          const rawDX = e.clientX - startX;
+          const rawDY = e.clientY - startY;
+          stretchX = Math.max(-160, Math.min(160, rawDX * 0.75));
+          stretchY = Math.max(-160, Math.min(160, rawDY * 0.75));
+        });
+
+        function releaseElastic() {
+          if (!isDragging) return;
+          isDragging = false;
+          el.style.transition = 'opacity 0.45s ease, box-shadow 0.45s ease';
+        }
+        window.addEventListener('pointerup', releaseElastic);
+        window.addEventListener('pointercancel', releaseElastic);
+        window.addEventListener('blur', releaseElastic);
+
+        // Localized 3D hover tilt (only when hovering this panel)
+        el.addEventListener('pointermove', (e) => {
+          if (isDragging || window.STAR_WARP || el.classList.contains('shake')) return;
+          const r = el.getBoundingClientRect();
+          const nx = ((e.clientX - r.left) / r.width - 0.5) * 2;
+          const ny = ((e.clientY - r.top) / r.height - 0.5) * 2;
+          hoverRX = -ny * maxDeg;
+          hoverRY = nx * maxDeg;
+          hoverZ = 14;
+        });
+
+        el.addEventListener('pointerleave', () => {
+          hoverRX = 0;
+          hoverRY = 0;
+          hoverZ = 0;
+        });
+      }
+
+      bindElasticAnd3D(authCardEl, 9);
+      bindElasticAnd3D(brandShowcaseEl, 8);
+
+      if (typeof THREE === 'undefined') {
+        // Native 2D-projected 3D Rings fallback if Three.js CDN is offline
+        const ctx = canvas.getContext('2d');
+        let w = (canvas.width = window.innerWidth);
+        let h = (canvas.height = window.innerHeight);
+        window.addEventListener('resize', () => {
+          w = canvas.width = window.innerWidth;
+          h = canvas.height = window.innerHeight;
+        });
+        let t = 0;
+        function draw2D() {
+          t += 0.008;
+          ctx.fillStyle = '#04060c';
+          ctx.fillRect(0, 0, w, h);
+          const cx = w / 2, cy = h / 2;
+          const zoom = window.STAR_WARP ? 1.6 : 1;
+          for (let i = 0; i < 6; i++) {
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(t * (i % 2 === 0 ? 0.35 : -0.25) + i * 0.45);
+            ctx.beginPath();
+            ctx.ellipse(0, 0, (130 + i * 68) * zoom, (44 + i * 24) * zoom, 0, 0, Math.PI * 2);
+            ctx.strokeStyle = window.COSMIC_COLOR || '#fbbf24';
+            ctx.globalAlpha = 0.24 - i * 0.028;
+            ctx.lineWidth = 2;
+            ctx.stroke();
+            ctx.restore();
+          }
+          requestAnimationFrame(draw2D);
+        }
+        draw2D();
+        return;
+      }
+
+      const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: false });
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+      renderer.setSize(window.innerWidth, window.innerHeight);
+
+      const scene = new THREE.Scene();
+      scene.background = new THREE.Color(0x03050a);
+
+      const camera = new THREE.PerspectiveCamera(52, window.innerWidth / window.innerHeight, 0.1, 1000);
+      const isLoggedOut = {{ 'true' if logged_out else 'false' }
+    };
+    camera.position.set(0, isLoggedOut ? 8 : 26, isLoggedOut ? 22 : 78);
+    camera.lookAt(0, 0, 0);
+
+    // 3D Luminous Torus Rings (visible & responsive in Login and Logout)
+    const fxGroup = new THREE.Group();
+    scene.add(fxGroup);
+
+    const ringMats = [];
+    const rings = [];
+    for (let i = 0; i < 6; i++) {
+      const radius = 14 + i * 9;
+      const geo = new THREE.TorusGeometry(radius, 0.18 + (i % 2) * 0.06, 16, 120);
+      const mat = new THREE.MeshBasicMaterial({
+        color: 0xfbbf24,
+        transparent: true,
+        opacity: 0.34 - i * 0.035
+      });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.rotation.x = Math.PI / 2 + (i * 0.16 - 0.4);
+      mesh.rotation.y = i * 0.28;
+      fxGroup.add(mesh);
+      rings.push(mesh);
+      ringMats.push(mat);
+    }
+
+    let targetCamX = 0, targetCamY = 26;
+
+    window.switchSolarSystem = function (idx, colorHex) {
+      const col = new THREE.Color(colorHex || '#fbbf24');
+      ringMats.forEach(m => m.color.copy(col));
+    };
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    function animate() {
+      const activeCol = new THREE.Color(window.COSMIC_COLOR || '#fbbf24');
+      ringMats.forEach((m, idx) => {
+        m.color.lerp(activeCol, 0.06);
+        rings[idx].rotation.z += (idx % 2 === 0 ? 0.003 : -0.0022);
+        rings[idx].rotation.x += Math.sin(Date.now() * 0.0005 + idx) * 0.0006;
+      });
+
+      if (window.STAR_WARP) {
+        camera.position.z += (14 - camera.position.z) * 0.06;
+        camera.position.y += (6 - camera.position.y) * 0.06;
+      } else {
+        camera.position.x += (targetCamX - camera.position.x) * 0.04;
+        camera.position.y += (targetCamY - camera.position.y) * 0.04;
+        camera.position.z += (78 - camera.position.z) * 0.045;
+      }
+      camera.lookAt(0, 0, 0);
+
+      renderer.render(scene, camera);
+      requestAnimationFrame(animate);
+    }
+    animate();
+    }) ();
+
+    // Custom Lawspicious Feather Cursor tracking (pinpoint nib at bottom-left)
+    (function initFeatherCursor() {
+      const el = document.getElementById('featherCursor');
+      if (!el || window.matchMedia('(pointer: coarse)').matches) return;
+      let isDown = false;
+      let curX = -100, curY = -100;
+
+      function updatePos() {
+        const rot = isDown ? -12 : 0;
+        const sc = isDown ? 0.90 : 1;
+        el.style.transform = `translate3d(${curX - 4}px, ${curY - 43}px, 0) rotate(${rot}deg) scale(${sc})`;
+      }
+
+      window.addEventListener('pointermove', (e) => {
+        curX = e.clientX;
+        curY = e.clientY;
+        el.style.opacity = '1';
+        updatePos();
+      });
+
+      window.addEventListener('pointerdown', () => { isDown = true; updatePos(); });
+      window.addEventListener('pointerup', () => { isDown = false; updatePos(); });
+      document.addEventListener('mouseleave', () => { el.style.opacity = '0'; });
+      document.addEventListener('mouseenter', () => { el.style.opacity = '1'; });
+    })();
+  </script>
+</body>
+
+</html>

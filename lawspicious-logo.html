@@ -1,0 +1,1618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lawspicious — Legally Yours (3D Animated Logo)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;600;700&family=Montserrat:wght@300;400;500&display=swap"
+    rel="stylesheet"
+  />
+  <style>
+:root {
+  --bg-top: #ffffff;
+  --bg-bottom: #f4f1f5;
+  --ink-dark: #141215;
+  --ink-plum: #3d353e;
+  --ink-muted: #5a525c;
+  --rule-color: #7c747e;
+  --gold-accent: #8f7454;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--ink-dark);
+  user-select: none;
+}
+
+[data-theme="dark"] {
+  --ink-dark: #f4f4f5;
+  --ink-plum: #c4b5fd;
+  --ink-muted: #cbd5e1;
+  --rule-color: #94a3b8;
+}
+
+[data-theme="dark"] .scales-icon path,
+[data-theme="dark"] .scales-icon circle {
+  stroke: #cbd5e1;
+}
+
+[data-theme="dark"] .scales-icon path[fill="#4a444b"],
+[data-theme="dark"] .scales-icon circle[fill="#4a444b"] {
+  fill: #cbd5e1;
+}
+
+.embed-mode .controls,
+.embed-mode .studio-glow,
+.embed-mode .logo-reflection,
+.embed-mode .quill-shadow-svg,
+.embed-mode .logo-card::after {
+  display: none !important;
+}
+
+.embed-mode .stage-3d {
+  width: 460px !important;
+  flex-shrink: 0;
+}
+
+.embed-mode .logo-card {
+  padding: 26px 8px 10px !important;
+}
+
+.embed-mode .letter {
+  font-size: 34px !important;
+  letter-spacing: 0.12em !important;
+}
+
+.embed-mode .letter.letter-cap {
+  font-size: 42px !important;
+}
+
+.embed-mode .quill-slot {
+  width: 30px !important;
+  height: 34px !important;
+}
+
+.embed-mode .quill-actor {
+  width: 64px !important;
+  height: 74px !important;
+}
+
+.embed-mode .wordmark-row {
+  margin-bottom: 8px !important;
+}
+
+.embed-mode .subtitle-row {
+  gap: 10px !important;
+}
+
+.embed-mode .tagline {
+  font-size: 11px !important;
+  letter-spacing: 0.28em !important;
+}
+
+.embed-mode .scales-icon {
+  width: 22px !important;
+  height: 15px !important;
+}
+
+.embed-mode .viewport {
+  transform-origin: center center;
+}
+
+.viewport {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  perspective: 1400px;
+}
+
+/* Soft radial studio spotlight */
+.studio-glow {
+  position: absolute;
+  width: 72vw;
+  max-width: 960px;
+  height: 420px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.95) 0%, rgba(235, 228, 238, 0.25) 60%, transparent 100%);
+  filter: blur(24px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+/* 3D Stage Container */
+.stage-3d {
+  position: relative;
+  width: min(92vw, 940px);
+  transform-style: preserve-3d;
+  z-index: 2;
+  transition: transform 0.12s ease-out;
+}
+
+.logo-card {
+  position: relative;
+  width: 100%;
+  padding: clamp(32px, 5vw, 64px) clamp(20px, 4vw, 48px);
+  transform-style: preserve-3d;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Subtle floor reflection / 3D ambient shadow */
+.logo-card::after {
+  content: '';
+  position: absolute;
+  inset: 12% 8% 4%;
+  background: radial-gradient(ellipse at center, rgba(45, 36, 48, 0.06) 0%, transparent 72%);
+  transform: translateZ(-45px);
+  pointer-events: none;
+  filter: blur(16px);
+}
+
+.ink-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  transform: translateZ(36px);
+  z-index: 15;
+}
+
+/* =========================================
+   MAIN WORDMARK: LAWSP [Quill I] CIOUS
+   ========================================= */
+.wordmark-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  transform-style: preserve-3d;
+  transform: translateZ(26px);
+  margin-bottom: clamp(14px, 2.4vw, 24px);
+  z-index: 5;
+}
+
+.word-group {
+  display: flex;
+  align-items: baseline;
+  transform-style: preserve-3d;
+}
+
+.letter {
+  position: relative;
+  display: inline-block;
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(2.1rem, 6.2vw, 4.7rem);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: var(--ink-dark);
+  transform-style: preserve-3d;
+  /* Progressive handwriting reveal driven by JS as the nib writes */
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transform: translate3d(0, 6px, -10px) rotateX(18deg) scale(0.96);
+  transition:
+    opacity 0.18s ease-out,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+  /* Crisp 3D extruded bevel & depth */
+  text-shadow:
+    1px 1px 0px #332c35,
+    2px 2px 0px #4c434e,
+    3px 3px 0px rgba(60, 50, 64, 0.45),
+    4px 6px 10px rgba(25, 20, 28, 0.18);
+}
+
+.letter-cap {
+  font-size: clamp(2.55rem, 7.5vw, 5.75rem);
+  font-weight: 600;
+  margin-right: 0.03em;
+}
+
+.letter.writing {
+  opacity: 1;
+}
+
+.letter.written {
+  opacity: 1;
+  clip-path: inset(0 0% 0 0);
+  transform: translate3d(0, 0, 0) rotateX(0deg) scale(1);
+}
+
+/* =========================================
+   GLOSSY 3D REFLECTION UNDER TOTAL LOGO
+   ========================================= */
+.logo-reflection {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-top: clamp(10px, 1.8vw, 20px);
+  pointer-events: none;
+  transform-origin: center center;
+  transform: scaleY(-1) translateZ(6px);
+  filter: blur(0.65px);
+  -webkit-mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 8%, rgba(0, 0, 0, 0.28) 100%);
+  mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0) 8%, rgba(0, 0, 0, 0.28) 100%);
+  z-index: 2;
+}
+
+.ref-wordmark-row {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  margin-bottom: clamp(14px, 2.4vw, 24px);
+}
+
+.ref-subtitle-row {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 22px);
+}
+
+.ref-letter {
+  position: relative;
+  display: inline-block;
+  font-family: 'Cinzel', Georgia, 'Times New Roman', serif;
+  font-weight: 500;
+  font-size: clamp(2.1rem, 6.2vw, 4.7rem);
+  line-height: 1;
+  letter-spacing: 0.14em;
+  color: rgba(28, 22, 32, 0.72);
+  opacity: 0;
+  clip-path: inset(0 100% 0 0);
+  transition: opacity 0.18s ease-out;
+}
+
+.ref-letter.letter-cap {
+  font-size: clamp(2.55rem, 7.5vw, 5.75rem);
+  font-weight: 600;
+  margin-right: 0.03em;
+}
+
+.ref-letter.writing,
+.ref-letter.written {
+  opacity: 1;
+}
+
+.ref-letter.written {
+  clip-path: inset(0 0% 0 0);
+}
+
+.ref-slot {
+  position: relative;
+  opacity: 1;
+}
+
+.ref-quill-svg {
+  position: absolute;
+  left: -10%;
+  bottom: -4%;
+  width: clamp(104px, 15.2vw, 168px);
+  height: clamp(120px, 17.5vw, 194px);
+  opacity: 0;
+  transition: opacity 0.55s ease;
+}
+
+.ref-quill-svg.visible {
+  opacity: 1;
+}
+
+/* Subtle 3D specular highlight on hover / settle */
+.letter::before {
+  content: attr(data-text);
+  position: absolute;
+  inset: 0;
+  color: transparent;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.32) 0%, transparent 45%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  pointer-events: none;
+  transform: translateZ(2px);
+}
+
+/* Reserved center slot for the quill feather ('I' + flourish) */
+.quill-slot {
+  position: relative;
+  width: clamp(46px, 7.8vw, 86px);
+  height: clamp(36px, 5.6vw, 60px);
+  margin: 0 clamp(2px, 0.6vw, 8px);
+  flex-shrink: 0;
+  transform-style: preserve-3d;
+}
+
+.flourish-svg {
+  position: absolute;
+  left: -12%;
+  bottom: -48%;
+  width: 124%;
+  height: auto;
+  overflow: visible;
+  transform: translateZ(12px);
+  filter: drop-shadow(1px 3px 4px rgba(45, 35, 48, 0.18));
+}
+
+.flourish-path {
+  stroke-dasharray: 260;
+  stroke-dashoffset: 260;
+  transition: stroke-dashoffset 0.9s cubic-bezier(0.35, 0, 0.25, 1);
+}
+
+.flourish-path.drawn {
+  stroke-dashoffset: 0;
+}
+
+/* =========================================
+   SUBTITLE ROW: ——— [Scales] LEGALLY YOURS [Scales] ———
+   ========================================= */
+.subtitle-row {
+  position: relative;
+  width: 100%;
+  max-width: 780px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(10px, 2vw, 22px);
+  transform-style: preserve-3d;
+  transform: translateZ(16px);
+  z-index: 4;
+}
+
+.rule-line {
+  flex: 1;
+  height: 1.5px;
+  background: linear-gradient(90deg, transparent, var(--rule-color) 20%, var(--rule-color));
+  transform-origin: center;
+  transform: scaleX(0);
+  opacity: 0;
+  transition: transform 0.7s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.5s ease;
+}
+
+.rule-right {
+  background: linear-gradient(90deg, var(--rule-color), var(--rule-color) 80%, transparent);
+}
+
+.rule-line.visible {
+  transform: scaleX(1);
+  opacity: 0.75;
+}
+
+.scales-icon {
+  width: clamp(28px, 4.4vw, 46px);
+  height: auto;
+  flex-shrink: 0;
+  opacity: 0;
+  transform: translate3d(0, 8px, -10px) scale(0.7);
+  filter: drop-shadow(1px 4px 6px rgba(35, 28, 38, 0.18));
+  transition:
+    opacity 0.55s ease,
+    transform 0.65s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.scales-icon.visible {
+  opacity: 1;
+  transform: translate3d(0, 0, 6px) scale(1);
+}
+
+.scales-icon.visible .scales-beam {
+  transform-origin: 32px 12px;
+  animation: balanceSettle 2.4s ease-in-out 0.15s 1;
+}
+
+@keyframes balanceSettle {
+  0% { transform: rotate(-6deg); }
+  35% { transform: rotate(4deg); }
+  70% { transform: rotate(-1.5deg); }
+  100% { transform: rotate(0deg); }
+}
+
+.tagline {
+  display: flex;
+  align-items: center;
+  font-family: 'Montserrat', sans-serif;
+  font-weight: 300;
+  font-size: clamp(0.68rem, 1.55vw, 1.12rem);
+  letter-spacing: 0.42em;
+  color: var(--ink-muted);
+  white-space: nowrap;
+  text-shadow: 0 2px 6px rgba(40, 32, 44, 0.12);
+}
+
+.tagline span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(6px);
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.tagline span.space {
+  width: 0.8em;
+}
+
+.tagline.visible span {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* =========================================
+   3D QUILL FEATHER ACTOR
+   ========================================= */
+.quill-actor {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: clamp(104px, 15.2vw, 168px);
+  height: clamp(120px, 17.5vw, 194px);
+  pointer-events: none;
+  transform-style: preserve-3d;
+  /* Anchor transform at the nib tip (viewBox 200x230, nib at 18, 214 -> 9%, 93.04%) */
+  transform-origin: 9% 93.04%;
+  z-index: 20;
+  will-change: transform, opacity;
+  opacity: 0;
+}
+
+.quill-shadow-svg,
+.quill-main-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.quill-shadow-svg {
+  transform: translate3d(14px, 10px, -22px) scale(0.98);
+  filter: blur(2.5px);
+  opacity: 0.55;
+  transition: transform 0.6s ease, opacity 0.6s ease;
+}
+
+.quill-main-svg {
+  transform: translateZ(24px);
+  filter: drop-shadow(4px 12px 14px rgba(34, 24, 38, 0.28));
+}
+
+/* Keep quill rock-solid in its own resting position once settled */
+.quill-actor.settled .quill-main-svg {
+  transform: translateZ(24px);
+}
+
+.quill-actor.settled .quill-shadow-svg {
+  transform: translate3d(14px, 10px, -22px) scale(0.98);
+  opacity: 0.62;
+}
+
+/* =========================================
+   FLOATING CONTROLS
+   ========================================= */
+.controls {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 6px 8px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  border: 1px solid rgba(61, 53, 62, 0.12);
+  box-shadow: 0 8px 24px rgba(25, 20, 28, 0.08);
+  z-index: 30;
+}
+
+.ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--ink-plum);
+  font-family: 'Montserrat', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.15s ease;
+}
+
+.ctrl-btn:hover {
+  background: rgba(61, 53, 62, 0.08);
+}
+
+.ctrl-btn:active {
+  transform: scale(0.96);
+}
+
+.ctrl-btn.active {
+  background: var(--ink-plum);
+  color: #ffffff;
+}
+
+  </style>
+</head>
+<body>
+  <main class="viewport" id="viewport">
+    <div class="studio-glow"></div>
+
+    <!-- 3D Perspective Stage -->
+    <div class="stage-3d" id="stage3d">
+      <div class="logo-card" id="logoCard">
+        <!-- Live calligraphic ink trail & shimmer particles -->
+        <canvas class="ink-canvas" id="inkCanvas"></canvas>
+
+        <!-- Main Wordmark Row: LAWSP [Quill I] CIOUS -->
+        <div class="wordmark-row" id="wordmarkRow">
+          <div class="word-group left-word" aria-label="LAWSP">
+            <span class="letter letter-cap" data-letter="L" data-text="L">L</span>
+            <span class="letter" data-letter="A" data-text="A">A</span>
+            <span class="letter" data-letter="W" data-text="W">W</span>
+            <span class="letter" data-letter="S" data-text="S">S</span>
+            <span class="letter" data-letter="P" data-text="P">P</span>
+          </div>
+
+          <!-- Reserved slot where the quill rests as the 'I' -->
+          <div class="quill-slot" id="quillSlot">
+            <svg
+              class="flourish-svg"
+              id="flourishSvg"
+              viewBox="0 0 130 52"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+              aria-hidden="true"
+            >
+              <path
+                id="flourishPath"
+                class="flourish-path"
+                d="M16 28 C 30 13, 56 7, 76 10 C 92 12, 94 23, 79 28 C 65 33, 50 29, 55 21 C 60 14, 83 25, 114 18"
+                stroke="url(#flourishGrad)"
+                stroke-width="2.4"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <defs>
+                <linearGradient id="flourishGrad" x1="16" y1="28" x2="114" y2="18" gradientUnits="userSpaceOnUse">
+                  <stop offset="0%" stop-color="#221b24" />
+                  <stop offset="65%" stop-color="#4d3f4f" />
+                  <stop offset="100%" stop-color="#7c687f" />
+                </linearGradient>
+              </defs>
+            </svg>
+          </div>
+
+          <div class="word-group right-word" aria-label="CIOUS">
+            <span class="letter" data-letter="C" data-text="C">C</span>
+            <span class="letter" data-letter="I" data-text="I">I</span>
+            <span class="letter" data-letter="O" data-text="O">O</span>
+            <span class="letter" data-letter="U" data-text="U">U</span>
+            <span class="letter" data-letter="S" data-text="S">S</span>
+          </div>
+        </div>
+
+        <!-- Subtitle Row: ——— [Scales] LEGALLY YOURS [Scales] ——— -->
+        <div class="subtitle-row" id="subtitleRow">
+          <div class="rule-line rule-left" id="ruleLeft"></div>
+
+          <svg class="scales-icon scales-left" id="scalesLeft" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 6 V40" stroke="#4a444b" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M22 42 H42" stroke="#4a444b" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M26 40 H38" stroke="#4a444b" stroke-width="2" stroke-linecap="round" />
+            <circle cx="32" cy="5.5" r="2.2" fill="#4a444b" />
+            <g class="scales-beam">
+              <path d="M12 14 Q22 10 32 12 Q42 10 52 14" stroke="#4a444b" stroke-width="2.1" stroke-linecap="round" fill="none" />
+              <path d="M12 14 L7 29 M12 14 L17 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M5 29 Q12 35 19 29 Z" fill="#4a444b" />
+              <path d="M52 14 L47 29 M52 14 L57 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M45 29 Q52 35 59 29 Z" fill="#4a444b" />
+            </g>
+          </svg>
+
+          <div class="tagline" id="tagline" aria-label="LEGALLY YOURS">
+            <span>L</span><span>E</span><span>G</span><span>A</span><span>L</span><span>L</span><span>Y</span>
+            <span class="space"></span>
+            <span>Y</span><span>O</span><span>U</span><span>R</span><span>S</span>
+          </div>
+
+          <svg class="scales-icon scales-right" id="scalesRight" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M32 6 V40" stroke="#4a444b" stroke-width="2.4" stroke-linecap="round" />
+            <path d="M22 42 H42" stroke="#4a444b" stroke-width="2.6" stroke-linecap="round" />
+            <path d="M26 40 H38" stroke="#4a444b" stroke-width="2" stroke-linecap="round" />
+            <circle cx="32" cy="5.5" r="2.2" fill="#4a444b" />
+            <g class="scales-beam">
+              <path d="M12 14 Q22 10 32 12 Q42 10 52 14" stroke="#4a444b" stroke-width="2.1" stroke-linecap="round" fill="none" />
+              <path d="M12 14 L7 29 M12 14 L17 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M5 29 Q12 35 19 29 Z" fill="#4a444b" />
+              <path d="M52 14 L47 29 M52 14 L57 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M45 29 Q52 35 59 29 Z" fill="#4a444b" />
+            </g>
+          </svg>
+
+          <div class="rule-line rule-right" id="ruleRight"></div>
+        </div>
+
+        <!-- Total Logo 3D Floor Reflection (under the entire Lawspicious logo) -->
+        <div class="logo-reflection" id="logoReflection" aria-hidden="true">
+          <div class="ref-wordmark-row">
+            <div class="word-group left-word">
+              <span class="ref-letter letter-cap">L</span>
+              <span class="ref-letter">A</span>
+              <span class="ref-letter">W</span>
+              <span class="ref-letter">S</span>
+              <span class="ref-letter">P</span>
+            </div>
+            <div class="quill-slot ref-slot">
+              <svg class="ref-quill-svg" id="refQuillSvg" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  d="M40 186 C46 144, 62 102, 82 64 C94 42, 108 22, 124 8 C116 28, 112 44, 111 56 C122 36, 138 18, 156 8 C142 32, 130 54, 121 74 L40 186 Z"
+                  fill="rgba(42, 34, 46, 0.72)"
+                />
+                <path
+                  d="M40 186 L121 74 C136 52, 154 34, 178 22 C162 44, 148 64, 136 80 C154 66, 172 56, 190 50 C168 70, 148 88, 132 102 C146 95, 158 91, 170 90 C142 114, 114 140, 86 164 C68 178, 54 184, 40 186 Z"
+                  fill="rgba(32, 26, 36, 0.72)"
+                />
+                <path d="M18 214 L30 198" stroke="rgba(28, 22, 32, 0.8)" stroke-width="2.6" stroke-linecap="round" />
+              </svg>
+              <svg class="flourish-svg" viewBox="0 0 130 52" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path
+                  id="refFlourishPath"
+                  class="flourish-path"
+                  d="M16 28 C 30 13, 56 7, 76 10 C 92 12, 94 23, 79 28 C 65 33, 50 29, 55 21 C 60 14, 83 25, 114 18"
+                  stroke="#3d353e"
+                  stroke-width="2.4"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
+                />
+              </svg>
+            </div>
+            <div class="word-group right-word">
+              <span class="ref-letter">C</span>
+              <span class="ref-letter">I</span>
+              <span class="ref-letter">O</span>
+              <span class="ref-letter">U</span>
+              <span class="ref-letter">S</span>
+            </div>
+          </div>
+
+          <div class="ref-subtitle-row">
+            <div class="rule-line rule-left" id="refRuleLeft"></div>
+            <svg class="scales-icon scales-left" id="refScalesLeft" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6 V40" stroke="#4a444b" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M22 42 H42" stroke="#4a444b" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M26 40 H38" stroke="#4a444b" stroke-width="2" stroke-linecap="round" />
+              <circle cx="32" cy="5.5" r="2.2" fill="#4a444b" />
+              <path d="M12 14 Q22 10 32 12 Q42 10 52 14" stroke="#4a444b" stroke-width="2.1" stroke-linecap="round" fill="none" />
+              <path d="M12 14 L7 29 M12 14 L17 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M5 29 Q12 35 19 29 Z" fill="#4a444b" />
+              <path d="M52 14 L47 29 M52 14 L57 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M45 29 Q52 35 59 29 Z" fill="#4a444b" />
+            </svg>
+            <div class="tagline" id="refTagline">
+              <span>L</span><span>E</span><span>G</span><span>A</span><span>L</span><span>L</span><span>Y</span>
+              <span class="space"></span>
+              <span>Y</span><span>O</span><span>U</span><span>R</span><span>S</span>
+            </div>
+            <svg class="scales-icon scales-right" id="refScalesRight" viewBox="0 0 64 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M32 6 V40" stroke="#4a444b" stroke-width="2.4" stroke-linecap="round" />
+              <path d="M22 42 H42" stroke="#4a444b" stroke-width="2.6" stroke-linecap="round" />
+              <path d="M26 40 H38" stroke="#4a444b" stroke-width="2" stroke-linecap="round" />
+              <circle cx="32" cy="5.5" r="2.2" fill="#4a444b" />
+              <path d="M12 14 Q22 10 32 12 Q42 10 52 14" stroke="#4a444b" stroke-width="2.1" stroke-linecap="round" fill="none" />
+              <path d="M12 14 L7 29 M12 14 L17 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M5 29 Q12 35 19 29 Z" fill="#4a444b" />
+              <path d="M52 14 L47 29 M52 14 L57 29" stroke="#6a626b" stroke-width="1.3" />
+              <path d="M45 29 Q52 35 59 29 Z" fill="#4a444b" />
+            </svg>
+            <div class="rule-line rule-right" id="refRuleRight"></div>
+          </div>
+        </div>
+
+        <!-- Creative 3D Quill Feather Assembly -->
+        <div class="quill-actor" id="quillActor" aria-hidden="true">
+          <!-- Secondary soft silhouette feather (creates the signature layered logo look) -->
+          <svg class="quill-shadow-svg" id="quillShadowSvg" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M34 202 C46 164, 68 122, 96 78 C116 48, 142 26, 168 14 C154 38, 142 60, 134 78 C150 60, 168 44, 188 34 C166 56, 150 76, 138 94 C154 80, 170 70, 186 66 C158 90, 130 120, 100 150 C78 172, 56 188, 34 202 Z"
+              fill="rgba(78, 66, 82, 0.22)"
+            />
+          </svg>
+
+          <!-- Main Creative 3D Shaded Calligraphy Quill -->
+          <svg class="quill-main-svg" id="quillMainSvg" viewBox="0 0 200 230" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="vaneUpper" x1="30" y1="190" x2="150" y2="12" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#1b151e" />
+                <stop offset="38%" stop-color="#3f3144" />
+                <stop offset="76%" stop-color="#69536e" />
+                <stop offset="100%" stop-color="#917a96" />
+              </linearGradient>
+              <linearGradient id="vaneLower" x1="42" y1="192" x2="184" y2="38" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#141017" />
+                <stop offset="45%" stop-color="#312636" />
+                <stop offset="82%" stop-color="#55445a" />
+                <stop offset="100%" stop-color="#7c6882" />
+              </linearGradient>
+              <linearGradient id="goldEdge" x1="36" y1="185" x2="164" y2="22" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#8b6f47" stop-opacity="0.2" />
+                <stop offset="50%" stop-color="#d4b483" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#f2dec0" stop-opacity="0.9" />
+              </linearGradient>
+              <linearGradient id="shaftGrad" x1="20" y1="214" x2="160" y2="20" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#2c242f" />
+                <stop offset="30%" stop-color="#b8986b" />
+                <stop offset="70%" stop-color="#e3d3b8" />
+                <stop offset="100%" stop-color="#ffffff" />
+              </linearGradient>
+              <linearGradient id="nibGold" x1="16" y1="216" x2="38" y2="186" gradientUnits="userSpaceOnUse">
+                <stop offset="0%" stop-color="#18131a" />
+                <stop offset="35%" stop-color="#9f7e4f" />
+                <stop offset="75%" stop-color="#e5c896" />
+                <stop offset="100%" stop-color="#705838" />
+              </linearGradient>
+            </defs>
+
+            <!-- Soft outer plumage halo -->
+            <path
+              d="M40 186 C46 144, 62 102, 82 64 C94 42, 108 22, 124 8 C116 28, 112 44, 111 56 C122 36, 138 18, 156 8 C142 32, 130 54, 121 74 L40 186 Z"
+              fill="url(#vaneUpper)"
+            />
+
+            <!-- Lower sculpted vane with graceful splits -->
+            <path
+              d="M40 186 L121 74 C136 52, 154 34, 178 22 C162 44, 148 64, 136 80 C154 66, 172 56, 190 50 C168 70, 148 88, 132 102 C146 95, 158 91, 170 90 C142 114, 114 140, 86 164 C68 178, 54 184, 40 186 Z"
+              fill="url(#vaneLower)"
+            />
+
+            <!-- Iridescent golden-pearl rim highlight along upper feather curve -->
+            <path
+              d="M44 176 C52 138, 68 98, 88 62 C98 44, 110 26, 122 12"
+              stroke="url(#goldEdge)"
+              stroke-width="1.6"
+              stroke-linecap="round"
+            />
+
+            <!-- Detailed curved barbules for organic 3D texture -->
+            <g stroke="rgba(255,255,255,0.22)" stroke-width="0.95" stroke-linecap="round">
+              <path d="M56 154 Q70 132 82 114" />
+              <path d="M68 136 Q84 110 100 84" />
+              <path d="M82 116 Q100 86 118 54" />
+              <path d="M96 96 Q116 66 138 34" />
+              <path d="M110 86 Q134 62 162 40" />
+              <path d="M102 108 Q130 88 164 68" />
+              <path d="M88 128 Q118 110 150 94" />
+              <path d="M72 148 Q98 132 124 118" />
+            </g>
+
+            <!-- Fine dark shadow creases inside splits -->
+            <g stroke="rgba(16, 10, 20, 0.45)" stroke-width="1.1" stroke-linecap="round">
+              <path d="M111 56 L96 86" />
+              <path d="M136 80 L114 104" />
+              <path d="M132 102 L106 126" />
+            </g>
+
+            <!-- Central Quill Shaft (Rachis) -->
+            <path
+              d="M30 198 C44 176, 62 148, 84 116 C112 76, 136 42, 160 16"
+              stroke="url(#shaftGrad)"
+              stroke-width="2.8"
+              stroke-linecap="round"
+            />
+
+            <!-- Ornate Calligraphy Fountain/Quill Nib at tip (18, 214) -->
+            <g>
+              <!-- Collar ring -->
+              <path d="M31 191 L38 197 L34 202 L27 196 Z" fill="#b79563" />
+              <!-- Split-tine nib body -->
+              <path
+                d="M18 214 L26 194 L32 197 L37 202 Z"
+                fill="url(#nibGold)"
+                stroke="#221924"
+                stroke-width="0.7"
+                stroke-linejoin="round"
+              />
+              <!-- Nib slit & breather hole -->
+              <path d="M18 214 L29 201" stroke="#18121a" stroke-width="0.9" stroke-linecap="round" />
+              <circle cx="29.5" cy="200.5" r="1.4" fill="#18121a" />
+              <!-- Ink drop at tip -->
+              <circle cx="18" cy="214" r="1.6" fill="#1b151e" />
+            </g>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Minimal Floating Controls -->
+    <div class="controls">
+      <button class="ctrl-btn" id="replayBtn" type="button" title="Replay Writing Animation">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+          <path d="M3 3v5h5" />
+        </svg>
+        <span>Replay</span>
+      </button>
+      <button class="ctrl-btn active" id="tiltBtn" type="button" title="Toggle 3D Mouse Parallax">
+        <span>3D Tilt: On</span>
+      </button>
+    </div>
+  </main>
+
+  <script>
+(() => {
+  const stage3d = document.getElementById('stage3d');
+  const logoCard = document.getElementById('logoCard');
+  const quillActor = document.getElementById('quillActor');
+  const quillSlot = document.getElementById('quillSlot');
+  const flourishPath = document.getElementById('flourishPath');
+  const ruleLeft = document.getElementById('ruleLeft');
+  const ruleRight = document.getElementById('ruleRight');
+  const scalesLeft = document.getElementById('scalesLeft');
+  const scalesRight = document.getElementById('scalesRight');
+  const tagline = document.getElementById('tagline');
+  const inkCanvas = document.getElementById('inkCanvas');
+  const replayBtn = document.getElementById('replayBtn');
+  const tiltBtn = document.getElementById('tiltBtn');
+
+  const letters = Array.from(document.querySelectorAll('.wordmark-row .letter'));
+  const refLetters = Array.from(
+    document.querySelectorAll('.logo-reflection .ref-letter')
+  );
+  const refFlourishPath = document.getElementById('refFlourishPath');
+  const refQuillSvg = document.getElementById('refQuillSvg');
+  const refRuleLeft = document.getElementById('refRuleLeft');
+  const refRuleRight = document.getElementById('refRuleRight');
+  const refScalesLeft = document.getElementById('refScalesLeft');
+  const refScalesRight = document.getElementById('refScalesRight');
+  const refTagline = document.getElementById('refTagline');
+  const taglineChars = Array.from(tagline.querySelectorAll('span'));
+  const refTaglineChars = Array.from(refTagline.querySelectorAll('span'));
+  const ctx = inkCanvas.getContext('2d');
+
+  // Nib anchor inside .quill-actor SVG (viewBox 200x230, nib at 18, 214 -> 9%, 93.04%)
+  const NIB_ANCHOR_X = 18 / 200;
+  const NIB_ANCHOR_Y = 214 / 230;
+
+  // Natural calligraphic stroke waypoints (normalized 0..1 inside each letter box)
+  const LETTER_STROKES = {
+    L: [
+      [0.26, 0.14],
+      [0.26, 0.86],
+      [0.82, 0.86],
+    ],
+    A: [
+      [0.16, 0.86],
+      [0.5, 0.14],
+      [0.84, 0.86],
+      [0.3, 0.6],
+      [0.7, 0.6],
+    ],
+    W: [
+      [0.1, 0.16],
+      [0.3, 0.86],
+      [0.5, 0.34],
+      [0.7, 0.86],
+      [0.9, 0.16],
+    ],
+    S: [
+      [0.78, 0.22],
+      [0.5, 0.14],
+      [0.22, 0.32],
+      [0.5, 0.5],
+      [0.8, 0.7],
+      [0.5, 0.86],
+      [0.2, 0.78],
+    ],
+    P: [
+      [0.24, 0.86],
+      [0.24, 0.14],
+      [0.72, 0.18],
+      [0.78, 0.38],
+      [0.24, 0.54],
+    ],
+    C: [
+      [0.82, 0.24],
+      [0.52, 0.14],
+      [0.2, 0.38],
+      [0.2, 0.66],
+      [0.52, 0.86],
+      [0.84, 0.76],
+    ],
+    I: [
+      [0.5, 0.14],
+      [0.5, 0.86],
+    ],
+    O: [
+      [0.5, 0.14],
+      [0.18, 0.36],
+      [0.18, 0.68],
+      [0.5, 0.86],
+      [0.82, 0.68],
+      [0.82, 0.36],
+      [0.5, 0.14],
+    ],
+    U: [
+      [0.2, 0.16],
+      [0.22, 0.72],
+      [0.5, 0.86],
+      [0.78, 0.72],
+      [0.8, 0.16],
+    ],
+  };
+
+  let animFrameId = null;
+  let particleFrameId = null;
+  let particles = [];
+  let inkTrail = [];
+  let lastCornerIndex = -1;
+  let tiltEnabled = true;
+  let targetTiltX = 0;
+  let targetTiltY = 0;
+  let currentTiltX = 0;
+  let currentTiltY = 0;
+  let animationFinished = false;
+
+  const easeOutCubic = (t) => 1 - Math.pow(1 - t, 3);
+  const easeInOutCubic = (t) =>
+    t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+  function resizeCanvas() {
+    const w = logoCard.offsetWidth || 460;
+    const h = logoCard.offsetHeight || 110;
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    inkCanvas.width = w * dpr;
+    inkCanvas.height = h * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  // Sample a polyline at normalized progress t (0..1)
+  function samplePolyline(pts, t) {
+    if (pts.length === 1) return { x: pts[0].x, y: pts[0].y, dx: 1, dy: 0 };
+    const totalSegs = pts.length - 1;
+    const scaled = clamp(t, 0, 1) * totalSegs;
+    const idx = Math.min(Math.floor(scaled), totalSegs - 1);
+    const localT = scaled - idx;
+    const a = pts[idx];
+    const b = pts[idx + 1];
+    return {
+      x: lerp(a.x, b.x, localT),
+      y: lerp(a.y, b.y, localT),
+      dx: b.x - a.x,
+      dy: b.y - a.y,
+    };
+  }
+
+  function measureTargets() {
+    const sc = window.EMBED_SCALE || 1;
+    const cardRect = logoCard.getBoundingClientRect();
+    const quillRect = quillActor.getBoundingClientRect();
+    const nibOffsetX = (quillRect.width / sc) * NIB_ANCHOR_X;
+    const nibOffsetY = (quillRect.height / sc) * NIB_ANCHOR_Y;
+
+    const letterTargets = letters.map((el, i) => {
+      const r = el.getBoundingClientRect();
+      const ch = el.dataset.letter;
+      const normPts = LETTER_STROKES[ch] || [
+        [0.2, 0.2],
+        [0.8, 0.8],
+      ];
+      const strokePts = normPts.map(([nx, ny]) => ({
+        x: (r.left - cardRect.left + r.width * nx) / sc,
+        y: (r.top - cardRect.top + r.height * ny) / sc,
+      }));
+      return {
+        el,
+        refEl: refLetters[i] || null,
+        strokePts,
+        cx: (r.left - cardRect.left + r.width * 0.5) / sc,
+        cy: (r.top - cardRect.top + r.height * 0.5) / sc,
+        started: false,
+        finished: false,
+      };
+    });
+
+    const slotRect = quillSlot.getBoundingClientRect();
+    const restPoint = {
+      x: (slotRect.left - cardRect.left + slotRect.width * 0.50) / sc,
+      y: (slotRect.bottom - cardRect.top - slotRect.height * 0.04) / sc,
+    };
+
+    return { cardRect, nibOffsetX, nibOffsetY, letterTargets, restPoint };
+  }
+
+  // Pick a random corner / off-screen direction for the feather entrance every run
+  function pickRandomEntrance(firstStart, cardRect) {
+    if (document.documentElement.classList.contains('embed-mode')) {
+      const cw = logoCard.offsetWidth || 460;
+      const ch = logoCard.offsetHeight || 110;
+      const compactCorners = [
+        { x: Math.max(12, firstStart.x - 40), y: Math.max(18, firstStart.y - 24), z: 24, rotX: 8, rotY: -14, rotZ: -12, arcY: 10 },
+        { x: Math.min(cw - 24, firstStart.x + 80), y: Math.max(18, firstStart.y - 26), z: 28, rotX: 8, rotY: 14, rotZ: 12, arcY: 12 },
+        { x: Math.max(12, firstStart.x - 30), y: Math.min(ch - 12, firstStart.y + 18), z: 22, rotX: -8, rotY: -12, rotZ: 10, arcY: -10 },
+      ];
+      let idx = Math.floor(Math.random() * compactCorners.length);
+      if (idx === lastCornerIndex) idx = (idx + 1) % compactCorners.length;
+      lastCornerIndex = idx;
+      return compactCorners[idx];
+    }
+    const w = Math.max(window.innerWidth, cardRect.width);
+    const h = Math.max(window.innerHeight, cardRect.height);
+    const corners = [
+      // Top-Left corner
+      {
+        x: firstStart.x - w * 0.38,
+        y: firstStart.y - h * 0.42,
+        z: 260,
+        rotX: 28,
+        rotY: -46,
+        rotZ: -26,
+        arcY: 42,
+      },
+      // Top-Right corner
+      {
+        x: cardRect.width + w * 0.28,
+        y: firstStart.y - h * 0.4,
+        z: 280,
+        rotX: 24,
+        rotY: 48,
+        rotZ: 28,
+        arcY: 56,
+      },
+      // Bottom-Left corner
+      {
+        x: firstStart.x - w * 0.36,
+        y: firstStart.y + h * 0.38,
+        z: 230,
+        rotX: -30,
+        rotY: -42,
+        rotZ: 24,
+        arcY: -36,
+      },
+      // Bottom-Right corner
+      {
+        x: cardRect.width + w * 0.3,
+        y: firstStart.y + h * 0.36,
+        z: 250,
+        rotX: -26,
+        rotY: 44,
+        rotZ: -32,
+        arcY: -42,
+      },
+      // Top-Center high swoop
+      {
+        x: cardRect.width * 0.5,
+        y: firstStart.y - h * 0.48,
+        z: 310,
+        rotX: 38,
+        rotY: 12,
+        rotZ: -14,
+        arcY: 28,
+      },
+      // Far Right mid-air sweep
+      {
+        x: cardRect.width + w * 0.35,
+        y: firstStart.y - 40,
+        z: 220,
+        rotX: 16,
+        rotY: 54,
+        rotZ: 18,
+        arcY: 64,
+      },
+    ];
+
+    let idx = Math.floor(Math.random() * corners.length);
+    if (idx === lastCornerIndex) {
+      idx = (idx + 1 + Math.floor(Math.random() * (corners.length - 1))) % corners.length;
+    }
+    lastCornerIndex = idx;
+    return corners[idx];
+  }
+
+  function setQuillTransform(nibX, nibY, nibOffsetX, nibOffsetY, opts = {}) {
+    const {
+      z = 36,
+      rotZ = 0,
+      rotX = 0,
+      rotY = 0,
+      scale = 1,
+      opacity = 1,
+    } = opts;
+
+    const tx = nibX - nibOffsetX;
+    const ty = nibY - nibOffsetY;
+
+    quillActor.style.opacity = opacity;
+    quillActor.style.transform = `translate3d(${tx.toFixed(2)}px, ${ty.toFixed(
+      2
+    )}px, ${z.toFixed(2)}px) rotateX(${rotX.toFixed(2)}deg) rotateY(${rotY.toFixed(
+      2
+    )}deg) rotateZ(${rotZ.toFixed(2)}deg) scale(${scale.toFixed(3)})`;
+  }
+
+  function spawnInkParticles(x, y, count = 3) {
+    for (let i = 0; i < count; i++) {
+      const angle = Math.random() * Math.PI * 2;
+      const speed = 0.35 + Math.random() * 1.1;
+      particles.push({
+        x,
+        y,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed - 0.35,
+        radius: 0.9 + Math.random() * 1.5,
+        alpha: 0.72,
+        decay: 0.024 + Math.random() * 0.02,
+        color: Math.random() > 0.3 ? '36, 26, 40' : '184, 152, 107',
+      });
+    }
+  }
+
+  function pushTrailPoint(x, y, penDown) {
+    inkTrail.push({ x, y, penDown, alpha: 0.75 });
+    if (inkTrail.length > 65) inkTrail.shift();
+  }
+
+  function updateCanvasAndParallax() {
+    ctx.clearRect(0, 0, inkCanvas.width, inkCanvas.height);
+
+    // Draw fading calligraphic wet-ink ribbon
+    for (let i = 1; i < inkTrail.length; i++) {
+      const prev = inkTrail[i - 1];
+      const curr = inkTrail[i];
+      curr.alpha *= 0.94;
+      if (!curr.penDown || !prev.penDown || curr.alpha < 0.03) continue;
+
+      ctx.beginPath();
+      ctx.moveTo(prev.x, prev.y);
+      ctx.lineTo(curr.x, curr.y);
+      ctx.strokeStyle = `rgba(38, 28, 42, ${curr.alpha.toFixed(3)})`;
+      ctx.lineWidth = 2.6 * curr.alpha + 0.6;
+      ctx.lineCap = 'round';
+      ctx.stroke();
+    }
+
+    // Draw ink shimmer particles
+    for (let i = particles.length - 1; i >= 0; i--) {
+      const p = particles[i];
+      p.x += p.vx;
+      p.y += p.vy;
+      p.vy += 0.02;
+      p.alpha -= p.decay;
+
+      if (p.alpha <= 0) {
+        particles.splice(i, 1);
+        continue;
+      }
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+      ctx.fillStyle = `rgba(${p.color}, ${p.alpha.toFixed(3)})`;
+      ctx.fill();
+    }
+
+    // Smooth 3D stage parallax
+    if (tiltEnabled) {
+      currentTiltX = lerp(currentTiltX, targetTiltX, 0.08);
+      currentTiltY = lerp(currentTiltY, targetTiltY, 0.08);
+    } else {
+      currentTiltX = lerp(currentTiltX, 0, 0.1);
+      currentTiltY = lerp(currentTiltY, 0, 0.1);
+    }
+    stage3d.style.transform = `rotateX(${currentTiltX.toFixed(
+      2
+    )}deg) rotateY(${currentTiltY.toFixed(2)}deg)`;
+
+    particleFrameId = requestAnimationFrame(updateCanvasAndParallax);
+  }
+
+  function resetAll() {
+    if (animFrameId) cancelAnimationFrame(animFrameId);
+    animationFinished = false;
+    particles = [];
+    inkTrail = [];
+
+    quillActor.classList.remove('settled');
+    quillActor.style.opacity = '0';
+
+    letters.forEach((el, i) => {
+      el.classList.remove('writing', 'written');
+      el.style.clipPath = 'inset(0 100% 0 0)';
+      if (refLetters[i]) {
+        refLetters[i].classList.remove('writing', 'written');
+        refLetters[i].style.clipPath = 'inset(0 100% 0 0)';
+      }
+    });
+
+    flourishPath.classList.remove('drawn');
+    refFlourishPath.classList.remove('drawn');
+    refQuillSvg.classList.remove('visible');
+    ruleLeft.classList.remove('visible');
+    ruleRight.classList.remove('visible');
+    refRuleLeft.classList.remove('visible');
+    refRuleRight.classList.remove('visible');
+    scalesLeft.classList.remove('visible');
+    scalesRight.classList.remove('visible');
+    refScalesLeft.classList.remove('visible');
+    refScalesRight.classList.remove('visible');
+    tagline.classList.remove('visible');
+    refTagline.classList.remove('visible');
+    taglineChars.forEach((ch, idx) => {
+      ch.style.transitionDelay = '0ms';
+      if (refTaglineChars[idx]) refTaglineChars[idx].style.transitionDelay = '0ms';
+    });
+  }
+
+  function revealSubtitle() {
+    ruleLeft.classList.add('visible');
+    ruleRight.classList.add('visible');
+    refRuleLeft.classList.add('visible');
+    refRuleRight.classList.add('visible');
+
+    setTimeout(() => {
+      scalesLeft.classList.add('visible');
+      scalesRight.classList.add('visible');
+      refScalesLeft.classList.add('visible');
+      refScalesRight.classList.add('visible');
+    }, 180);
+
+    setTimeout(() => {
+      taglineChars.forEach((ch, idx) => {
+        ch.style.transitionDelay = `${idx * 30}ms`;
+        if (refTaglineChars[idx]) {
+          refTaglineChars[idx].style.transitionDelay = `${idx * 30}ms`;
+        }
+      });
+      tagline.classList.add('visible');
+      refTagline.classList.add('visible');
+    }, 260);
+  }
+
+  function runAnimation() {
+    resetAll();
+    resizeCanvas();
+
+    const { cardRect, nibOffsetX, nibOffsetY, letterTargets, restPoint } =
+      measureTargets();
+
+    // Timeline durations (ms)
+    const T_ENTER = 860;
+    const T_PER_LETTER = 340; // ~340ms per letter (natural calligraphy pace)
+    const T_GAP_JUMP = 260; // extra arc over center quill slot between P and C
+    const T_WRITE_TOTAL = letterTargets.length * T_PER_LETTER + T_GAP_JUMP;
+    const T_RETURN = 900;
+    const T_FLOURISH = 560;
+
+    const firstStart = letterTargets[0].strokePts[0];
+    const lastPts = letterTargets[letterTargets.length - 1].strokePts;
+    const lastEnd = lastPts[lastPts.length - 1];
+    const entrance = pickRandomEntrance(firstStart, cardRect);
+
+    let startTime = null;
+    let flourishTriggered = false;
+    let subtitleTriggered = false;
+    let lastParticleTime = 0;
+
+    function tick(now) {
+      if (!startTime) startTime = now;
+      const elapsed = now - startTime;
+
+      // 1. Feather Entrance (swoops in from a random corner in 3D space to start of 'L')
+      if (elapsed < T_ENTER) {
+        const t = easeOutCubic(elapsed / T_ENTER);
+        const x = lerp(entrance.x, firstStart.x, t);
+        const y =
+          lerp(entrance.y, firstStart.y, t) -
+          Math.sin(t * Math.PI) * entrance.arcY;
+        const z = lerp(entrance.z, 34, t);
+        const rotY = lerp(entrance.rotY, 6, t);
+        const rotX = lerp(entrance.rotX, 4, t);
+        const rotZ = lerp(entrance.rotZ, -4, t);
+        const scale = lerp(1.3, 1.0, t);
+
+        setQuillTransform(x, y, nibOffsetX, nibOffsetY, {
+          z,
+          rotX,
+          rotY,
+          rotZ,
+          scale,
+          opacity: clamp(t * 2.2, 0, 1),
+        });
+      }
+      // 2. Natural Handwriting across LAWSP and CIOUS
+      else if (elapsed < T_ENTER + T_WRITE_TOTAL) {
+        const wElapsed = elapsed - T_ENTER;
+        const leftCount = 5; // L A W S P
+        const leftDuration = leftCount * T_PER_LETTER;
+
+        let x, y, z, rotZ, rotY;
+        let penDown = true;
+
+        if (wElapsed >= leftDuration && wElapsed < leftDuration + T_GAP_JUMP) {
+          // Graceful arc over the center quill slot from 'P' end to 'C' start
+          penDown = false;
+          const t = easeInOutCubic((wElapsed - leftDuration) / T_GAP_JUMP);
+          const pPts = letterTargets[4].strokePts;
+          const pEnd = pPts[pPts.length - 1];
+          const cStart = letterTargets[5].strokePts[0];
+
+          x = lerp(pEnd.x, cStart.x, t);
+          y = lerp(pEnd.y, cStart.y, t) - Math.sin(t * Math.PI) * 44;
+          z = 36 + Math.sin(t * Math.PI) * 38;
+          rotZ = -Math.sin(t * Math.PI) * 12;
+          rotY = 6 + Math.sin(t * Math.PI) * 14;
+        } else {
+          const adjElapsed =
+            wElapsed < leftDuration ? wElapsed : wElapsed - T_GAP_JUMP;
+          const idx = Math.min(
+            Math.floor(adjElapsed / T_PER_LETTER),
+            letterTargets.length - 1
+          );
+          const lt = clamp(
+            (adjElapsed - idx * T_PER_LETTER) / T_PER_LETTER,
+            0,
+            1
+          );
+
+          // 82% of per-letter time writing its stroke, 18% lifting to next letter
+          const writeRatio = 0.82;
+          const target = letterTargets[idx];
+
+          if (lt <= writeRatio || idx === letterTargets.length - 1) {
+            const st = easeInOutCubic(clamp(lt / writeRatio, 0, 1));
+            const pos = samplePolyline(target.strokePts, st);
+            x = pos.x;
+            y = pos.y;
+            z = 34;
+
+            // Tilt quill subtly into the direction of the stroke
+            rotZ = clamp(pos.dx * 0.14, -10, 10);
+            rotY = clamp(pos.dy * 0.1, -8, 8) + 4;
+
+            if (!target.started) {
+              target.started = true;
+              target.el.classList.add('writing');
+              if (target.refEl) target.refEl.classList.add('writing');
+            }
+            const revealPct = clamp(st * 100, 0, 100);
+            const clip = `inset(0 ${(100 - revealPct).toFixed(1)}% 0 0)`;
+            target.el.style.clipPath = clip;
+            if (target.refEl) target.refEl.style.clipPath = clip;
+
+            if (st >= 0.96 && !target.finished) {
+              target.finished = true;
+              target.el.style.clipPath = 'inset(0 0% 0 0)';
+              target.el.classList.add('written');
+              if (target.refEl) {
+                target.refEl.style.clipPath = 'inset(0 0% 0 0)';
+                target.refEl.classList.add('written');
+              }
+              spawnInkParticles(x, y, 5);
+            }
+          } else {
+            // Brief pen lift transitioning from current letter end to next letter start
+            penDown = false;
+            if (!target.finished) {
+              target.finished = true;
+              target.el.style.clipPath = 'inset(0 0% 0 0)';
+              target.el.classList.add('written');
+              if (target.refEl) {
+                target.refEl.style.clipPath = 'inset(0 0% 0 0)';
+                target.refEl.classList.add('written');
+              }
+            }
+            const liftT = easeInOutCubic((lt - writeRatio) / (1 - writeRatio));
+            const currEnd = target.strokePts[target.strokePts.length - 1];
+            const nextStart = letterTargets[idx + 1].strokePts[0];
+
+            x = lerp(currEnd.x, nextStart.x, liftT);
+            y = lerp(currEnd.y, nextStart.y, liftT) - Math.sin(liftT * Math.PI) * 16;
+            z = 34 + Math.sin(liftT * Math.PI) * 18;
+            rotZ = -4;
+            rotY = 8;
+          }
+        }
+
+        pushTrailPoint(x, y, penDown);
+        if (penDown && now - lastParticleTime > 42) {
+          spawnInkParticles(x, y, 1);
+          lastParticleTime = now;
+        }
+
+        setQuillTransform(x, y, nibOffsetX, nibOffsetY, {
+          z,
+          rotX: 4,
+          rotY,
+          rotZ,
+          scale: 1,
+          opacity: 1,
+        });
+      }
+      // 3. Return from 'S' to its own resting position ('I' slot)
+      else if (elapsed < T_ENTER + T_WRITE_TOTAL + T_RETURN) {
+        const lastTarget = letterTargets[letterTargets.length - 1];
+        if (!lastTarget.finished) {
+          lastTarget.finished = true;
+          lastTarget.el.style.clipPath = 'inset(0 0% 0 0)';
+          lastTarget.el.classList.add('written');
+          if (lastTarget.refEl) {
+            lastTarget.refEl.style.clipPath = 'inset(0 0% 0 0)';
+            lastTarget.refEl.classList.add('written');
+          }
+        }
+
+        const t = easeInOutCubic(
+          (elapsed - T_ENTER - T_WRITE_TOTAL) / T_RETURN
+        );
+        const x = lerp(lastEnd.x, restPoint.x, t);
+        const y = lerp(lastEnd.y, restPoint.y, t) - Math.sin(t * Math.PI) * 68;
+        const z = 36 + Math.sin(t * Math.PI) * 58;
+        const rotZ = lerp(-4, 0, t) - Math.sin(t * Math.PI) * 15;
+        const rotY = lerp(6, 0, t) + Math.sin(t * Math.PI) * 18;
+
+        setQuillTransform(x, y, nibOffsetX, nibOffsetY, {
+          z,
+          rotX: lerp(4, 0, t),
+          rotY,
+          rotZ,
+          scale: 1,
+          opacity: 1,
+        });
+      }
+      // 4. Draw curly flourish underneath & settle into own position
+      else if (elapsed < T_ENTER + T_WRITE_TOTAL + T_RETURN + T_FLOURISH) {
+        const t =
+          (elapsed - T_ENTER - T_WRITE_TOTAL - T_RETURN) / T_FLOURISH;
+
+        if (!flourishTriggered) {
+          flourishTriggered = true;
+          flourishPath.classList.add('drawn');
+          refFlourishPath.classList.add('drawn');
+        }
+
+        const x = restPoint.x + Math.sin(t * Math.PI * 2) * 14 * (1 - t);
+        const y = restPoint.y + Math.sin(t * Math.PI) * 5 * (1 - t);
+        const z = lerp(34, 42, easeOutCubic(t));
+
+        pushTrailPoint(x, y, true);
+        if (now - lastParticleTime > 45) {
+          spawnInkParticles(x + 10, y + 6, 2);
+          lastParticleTime = now;
+        }
+
+        setQuillTransform(x, y, nibOffsetX, nibOffsetY, {
+          z,
+          rotX: 0,
+          rotY: 0,
+          rotZ: Math.sin(t * Math.PI) * -4,
+          scale: 1,
+          opacity: 1,
+        });
+      }
+      // 5. Settled in own position! Reveal subtitle & start 3D idle float
+      else {
+        setQuillTransform(restPoint.x, restPoint.y, nibOffsetX, nibOffsetY, {
+          z: 42,
+          rotX: 0,
+          rotY: 0,
+          rotZ: 0,
+          scale: 1,
+          opacity: 1,
+        });
+
+        if (!subtitleTriggered) {
+          subtitleTriggered = true;
+          quillActor.classList.add('settled');
+          refQuillSvg.classList.add('visible');
+          revealSubtitle();
+          animationFinished = true;
+        }
+        return;
+      }
+
+      animFrameId = requestAnimationFrame(tick);
+    }
+
+    animFrameId = requestAnimationFrame(tick);
+  }
+
+  window.addEventListener('mousemove', (e) => {
+    if (!tiltEnabled) return;
+    const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+    const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+    targetTiltY = nx * 12;
+    targetTiltX = -ny * 9;
+  });
+
+  window.addEventListener('mouseleave', () => {
+    targetTiltX = 0;
+    targetTiltY = 0;
+  });
+
+  window.addEventListener('resize', () => {
+    resizeCanvas();
+    if (animationFinished) {
+      const { nibOffsetX, nibOffsetY, restPoint } = measureTargets();
+      setQuillTransform(restPoint.x, restPoint.y, nibOffsetX, nibOffsetY, {
+        z: 42,
+        rotX: 0,
+        rotY: 0,
+        rotZ: 0,
+        scale: 1,
+        opacity: 1,
+      });
+    }
+  });
+
+  replayBtn.addEventListener('click', () => {
+    runAnimation();
+  });
+
+  tiltBtn.addEventListener('click', () => {
+    tiltEnabled = !tiltEnabled;
+    tiltBtn.classList.toggle('active', tiltEnabled);
+    tiltBtn.querySelector('span').textContent = tiltEnabled
+      ? '3D Tilt: On'
+      : '3D Tilt: Off';
+  });
+
+  function fitEmbedScale() {
+    if (!document.documentElement.classList.contains('embed-mode')) return;
+    const vp = document.getElementById('viewport');
+    const s = Math.min(window.innerWidth / 470, window.innerHeight / 112);
+    window.EMBED_SCALE = s;
+    vp.style.transform = `scale(${s.toFixed(3)})`;
+  }
+
+  document.fonts.ready.then(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('embed') === '1') {
+      document.documentElement.classList.add('embed-mode');
+      fitEmbedScale();
+      window.addEventListener('resize', fitEmbedScale);
+    }
+    if (params.get('theme') === 'dark') {
+      document.documentElement.setAttribute('data-theme', 'dark');
+    }
+    particleFrameId = requestAnimationFrame(updateCanvasAndParallax);
+    runAnimation();
+  });
+
+  window.addEventListener('message', (e) => {
+    if (e.data === 'replay') runAnimation();
+    if (e.data && e.data.theme) {
+      document.documentElement.setAttribute('data-theme', e.data.theme);
+    }
+  });
+})();
+
+  </script>
+</body>
+</html>
